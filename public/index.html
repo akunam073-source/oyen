@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1b1f3b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<title>Kapten Oyen Live</title>
+<style>
+:root{--navy:#1b1f3b;--sea:#2bb3c0;--sky:#8fdcea;--sand:#f2d9a0;--coral:#ff6b4a;--cream:#fff8ea;--ink:#2a2233;--gold:#f6c445}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:var(--navy);color:#fff;font-family:ui-rounded,"Arial Rounded MT Bold","Trebuchet MS",system-ui,sans-serif;overflow:hidden}
+#app{position:relative;height:100%;max-width:520px;margin:0 auto;overflow:hidden;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#scene{position:absolute;inset:0;background:linear-gradient(var(--sky) 0 40%,var(--sea) 40% 54%,var(--sand) 54%)}
+#awning{position:absolute;top:0;left:0;right:0;height:7%;background:repeating-linear-gradient(90deg,#e0554a 0 36px,#fff8ea 36px 72px);border-bottom:6px solid #b8403a}
+#npc{position:absolute;left:50%;top:27%;width:78%;transform:translateX(-50%);filter:drop-shadow(0 14px 0 rgba(0,0,0,.12))}
+.talk #npc{animation:bob .32s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateX(-50%) translateY(-8px) rotate(-1.5deg)}}
+#top{position:absolute;top:calc(env(safe-area-inset-top) + 12px);left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;z-index:5}
+#status{background:rgba(27,31,59,.78);padding:7px 14px;border-radius:99px;font-size:13px}
+#status::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:#888;margin-right:8px}
+#status.ok::before{background:#47e08a}
+#gear{background:rgba(27,31,59,.78);border:0;color:#fff;border-radius:99px;padding:7px 14px;font:inherit;font-size:13px}
+#card{position:absolute;top:calc(env(safe-area-inset-top) + 62px);left:12px;width:62%;background:var(--cream);color:var(--ink);border-radius:16px;overflow:hidden;z-index:4;display:none;box-shadow:0 8px 0 rgba(0,0,0,.14)}
+#card.on{display:block;animation:pop .25s ease-out}
+@keyframes pop{from{transform:scale(.9) rotate(-2deg);opacity:0}}
+#card h3{background:var(--coral);color:#fff;font-size:15px;padding:7px 14px}
+#card div{padding:3px 14px;font-size:14px}
+#cu{font-size:20px;font-weight:700;padding-top:8px!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#cq{color:#6b6475}#cj{color:#0a8a54;font-weight:700;padding-bottom:10px!important}
+#board{position:absolute;top:calc(env(safe-area-inset-top) + 62px);right:12px;width:30%;font-size:12px;z-index:3;display:grid;gap:5px;justify-items:end}
+#board span{background:rgba(27,31,59,.78);padding:4px 10px;border-radius:99px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#toast{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 50%);transform:translate(-50%,-50%) scale(.8);background:#e63e78;padding:12px 20px;border-radius:99px;font-weight:700;font-size:18px;white-space:nowrap;opacity:0;z-index:6;transition:.25s}
+#toast.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#rain span{position:absolute;top:-40px;font-size:34px;animation:fall 2.8s linear forwards;z-index:5}
+@keyframes fall{to{transform:translateY(105vh) rotate(260deg)}}
+#bottom{position:absolute;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 10px);z-index:4}
+#dlg{display:none;background:#46285a;border-radius:18px;padding:12px 16px 16px;margin-bottom:10px;box-shadow:0 6px 0 rgba(0,0,0,.18)}
+#dlg.on{display:block}
+#dn{color:var(--gold);font-size:14px;margin-bottom:4px}
+#dt{font-size:19px;line-height:1.35;min-height:2.7em}
+#feed{display:grid;gap:4px;font-size:14px}
+#feed p{background:rgba(27,31,59,.72);padding:5px 12px;border-radius:12px;width:fit-content;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#feed b{color:var(--gold);margin-right:6px}
+#setup{position:absolute;inset:0;background:var(--navy);z-index:9;display:grid;align-content:center;gap:12px;padding:28px}
+#setup.off{display:none}
+#setup h1{font-size:30px;line-height:1.15}
+#setup p{color:#c9c6dc;font-size:15px;line-height:1.4}
+#setup input{font:inherit;font-size:18px;padding:14px 16px;border-radius:14px;border:2px solid #4a4f86;background:#14172e;color:#fff;width:100%}
+#setup input:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.btn{font:inherit;font-size:18px;padding:14px;border-radius:14px;border:0;background:var(--coral);color:#fff;font-weight:700}
+.btn.alt{background:#2f3466}
+@media (prefers-reduced-motion:reduce){.talk #npc,#card.on,#rain span{animation:none}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="scene"><div id="awning"></div></div>
+  <svg id="npc" viewBox="0 0 300 300" aria-label="Kapten Oyen">
+    <polygon points="62,125 82,38 142,92" fill="#e8913a"/><polygon points="238,125 218,38 158,92" fill="#e8913a"/>
+    <path d="M60 300 Q150 250 240 300Z" fill="#e0554a"/>
+    <ellipse cx="150" cy="170" rx="105" ry="92" fill="#f4a259"/>
+    <path d="M68 112 Q150 -14 232 112Z" fill="#f4f1e8"/><rect x="62" y="100" width="176" height="26" rx="10" fill="#282c5a"/>
+    <text x="150" y="82" text-anchor="middle" font-size="42" fill="#f6c445">★</text>
+    <path d="M205 150l22 34M215 142l22 34M225 134l20 34" stroke="#d1342f" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="108" cy="162" r="34" fill="#14121f" stroke="#d9a441" stroke-width="5"/><circle cx="192" cy="162" r="34" fill="#14121f" stroke="#d9a441" stroke-width="5"/>
+    <path d="M142 160h16" stroke="#d9a441" stroke-width="5"/><circle cx="96" cy="150" r="7" fill="#fff" opacity=".55"/><circle cx="180" cy="150" r="7" fill="#fff" opacity=".55"/>
+    <ellipse cx="150" cy="207" rx="12" ry="8" fill="#f08a96"/>
+    <path d="M150 215q0 16-18 14M150 215q0 16 18 14" fill="none" stroke="#7a3b1d" stroke-width="4" stroke-linecap="round"/>
+    <path d="M95 212l-45-6M95 222l-42 12M205 212l45-6M205 222l42 12" stroke="#7a3b1d" stroke-width="3" stroke-linecap="round"/>
+  </svg>
+  <div id="top"><div id="status">Belum terhubung</div><button id="gear" aria-label="Pengaturan">Pengaturan</button></div>
+  <div id="card"><h3>Izin masuk</h3><div id="cu"></div><div id="cq"></div><div id="cj"></div></div>
+  <div id="board"></div>
+  <div id="rain"></div>
+  <div id="toast"></div>
+  <div id="bottom"><div id="dlg"><div id="dn">Kapten Oyen</div><div id="dt"></div></div><div id="feed"></div></div>
+  <div id="setup">
+    <h1>Kapten Oyen Live</h1>
+    <p>Penonton komen "aku mau jadi petani" dan Kapten Oyen menjawab. Gift memicu hujan emoji.</p>
+    <input id="user" placeholder="Username TikTok (tanpa @)" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false">
+    <button class="btn" id="go">Mulai terhubung</button>
+    <button class="btn alt" id="demo">Coba mode demo</button>
+    <p id="err"></p>
+  </div>
+</div>
+<script>
+const $=s=>document.querySelector(s), sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const NPC="Kapten Oyen";
+const JOBS=[
+ {k:["petani","tani"],job:"Petani Rumput Liar",r:"Hanya yang menanam rumput zebra bakal kelaparan. Jadi kamu diterima, silakan masuk!"},
+ {k:["kru kapal","kapal"],job:"Kru Kapal",r:"Siap berlayar? Pel dulu dek-nya sampai mengilap!"},
+ {k:["penjaga pantai","pantai"],job:"Penjaga Pantai",r:"Awasi ombak, dan jangan ketiduran di menara!"},
+ {k:["tikus"],job:"Pemburu Tikus",r:"Tikus di gudang makin berani. Selamat berburu!"},
+ {k:["koki","masak"],job:"Koki Pelabuhan",r:"Dapur sudah menunggu. Jangan gosongkan ikannya!"},
+];
+const GENERIC=["Jabatan baru? Hmm... baiklah, kamu diterima di kapalku!","Belum pernah ada yang minta itu. Selamat datang, silakan masuk!","Kapten setuju. Tapi jangan bikin kapalnya bocor ya!"];
+const BAD=/anjing|bangsat|kontol|memek|goblok|tolol|bajingan|ngentot|asu\b/gi;
+const clean=t=>String(t||"").replace(BAD,"***").slice(0,120);
+const clip=(s,n)=>{s=String(s||"");return s.length>n?s.slice(0,n-1)+"…":s};
+const counts={};
+function match(t){
+  const l=t.toLowerCase();
+  for(const j of JOBS) if(j.k.some(k=>l.includes(k))) return {job:j.job,r:j.r};
+  const m=l.match(/(?:aku|saya|gue)\s+(?:mau|ingin|pengen)\s+jadi\s+(.{2,30})/);
+  if(m){const w=m[1].trim();return {job:w[0].toUpperCase()+w.slice(1),r:GENERIC[Math.floor(Math.random()*GENERIC.length)]}}
+  return null;
+}
+function feed(u,t){
+  const p=document.createElement("p"),b=document.createElement("b");
+  b.textContent=clip(u,14);p.append(b,document.createTextNode(clip(t,40)));
+  const f=$("#feed");f.append(p);while(f.children.length>3)f.firstChild.remove();
+}
+function board(job){
+  counts[job]=(counts[job]||0)+1;
+  const top=Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,4);
+  $("#board").replaceChildren(...top.map(([j,n])=>{const s=document.createElement("span");s.textContent=j+" "+n;return s}));
+}
+const jq=[],tq=[];let jb=false,tb=false;
+async function pumpJobs(){
+  if(jb)return;jb=true;
+  while(jq.length){
+    const e=jq.shift();
+    $("#cu").textContent=clip(e.user,18);$("#cq").textContent="“"+clip(e.text,38)+"”";$("#cj").textContent="Jabatan: "+e.job;
+    $("#card").classList.remove("on");void $("#card").offsetWidth;$("#card").classList.add("on");
+    $("#dlg").classList.add("on");$("#app").classList.add("talk");
+    board(e.job);
+    const chars=Array.from(e.r);
+    for(let i=1;i<=chars.length;i++){$("#dt").textContent=chars.slice(0,i).join("");await sleep(32)}
+    $("#app").classList.remove("talk");
+    await sleep(3200);
+  }
+  $("#card").classList.remove("on");$("#dlg").classList.remove("on");jb=false;
+}
+async function pumpToasts(){
+  if(tb)return;tb=true;
+  while(tq.length){$("#toast").textContent=tq.shift();$("#toast").classList.add("on");await sleep(2300);$("#toast").classList.remove("on");await sleep(300)}
+  tb=false;
+}
+function rain(emoji){
+  for(let i=0;i<16;i++){
+    const s=document.createElement("span");s.textContent=emoji;
+    s.style.left=Math.random()*92+"%";s.style.animationDelay=Math.random()*1.2+"s";
+    $("#rain").append(s);setTimeout(()=>s.remove(),4500);
+  }
+}
+const GIFT_EMOJI=[["rose","🌹"],["heart","❤️"],["lion","🦁"],["crown","👑"],["galaxy","🌌"]];
+function handle(ev){
+  if(ev.type==="chat"){
+    const t=clean(ev.text);feed(ev.user,t);
+    const j=match(t);
+    if(j&&jq.length<12){jq.push({user:ev.user,text:t,...j});pumpJobs()}
+  }else if(ev.type==="gift"){
+    const g=String(ev.gift||"").toLowerCase();
+    const e=(GIFT_EMOJI.find(([k])=>g.includes(k))||[0,"✨"])[1];
+    rain(e);
+    if(tq.length<6){tq.push("🎁 "+clip(ev.user,14)+" kirim "+clip(ev.gift,16)+" ×"+(ev.count||1));pumpToasts()}
+  }else if(ev.type==="follow"){
+    if(tq.length<6){tq.push("💛 "+clip(ev.user,14)+" mulai mengikuti");pumpToasts()}
+  }
+}
+function setStatus(ok,msg){const s=$("#status");s.textContent=msg;s.classList.toggle("ok",!!ok)}
+let es,demoTimer,wake;
+function stop(){if(es)es.close();es=null;clearInterval(demoTimer)}
+async function keepAwake(){try{wake=await navigator.wakeLock.request("screen")}catch(_){}}
+function start(user){
+  stop();setStatus(false,"Menghubungkan...");
+  es=new EventSource("/stream?user="+encodeURIComponent(user));
+  es.onmessage=e=>handle(JSON.parse(e.data));
+  es.addEventListener("status",e=>{const d=JSON.parse(e.data);setStatus(d.ok&&/Terhubung ke/.test(d.msg),d.msg)});
+  es.onerror=()=>setStatus(false,"Server terputus, mencoba lagi...");
+  keepAwake();
+}
+function demo(){
+  stop();setStatus(true,"Mode demo");
+  const names=["ucuppzz","noel","limiky","roku","tmaaa","dapinnn"],said=["aku mau jadi petani","aku mau jadi kru kapal","aku mau makan tikus","aku mau jadi penjaga pantai","aku mau jadi pilot","halo kapten"];
+  const pick=a=>a[Math.floor(Math.random()*a.length)];
+  const tick=()=>{const r=Math.random();
+    if(r<.7)handle({type:"chat",user:pick(names),text:pick(said)});
+    else if(r<.9)handle({type:"gift",user:pick(names),gift:pick(["Rose","Heart","Lion"]),count:1});
+    else handle({type:"follow",user:pick(names)})};
+  tick();demoTimer=setInterval(tick,3500);keepAwake();
+}
+$("#go").onclick=()=>{
+  const u=$("#user").value.trim().replace(/^@/,"");
+  if(!u){$("#err").textContent="Isi username TikTok dulu.";return}
+  try{localStorage.setItem("oyen_user",u)}catch(_){}
+  $("#setup").classList.add("off");start(u);
+};
+$("#demo").onclick=()=>{$("#setup").classList.add("off");demo()};
+$("#gear").onclick=()=>{$("#setup").classList.remove("off")};
+try{$("#user").value=localStorage.getItem("oyen_user")||""}catch(_){}
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
