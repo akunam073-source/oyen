@@ -1,0 +1,11 @@
+{
+  "name": "kapten-oyen-live",
+  "version": "1.0.0",
+  "description": "Web app interaktif untuk live TikTok: komentar jadi aksi NPC",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "dependencies": {
+    "express": "^4.19.2",
+    "tiktok-live-connector": "^2.0.0"
+  }
+}
